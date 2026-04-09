@@ -15,6 +15,6 @@ deploymentTargetDropDown.xml
 render.experimental.xml
 dataBinding.xml
 app/build/
-.kotlin/sessions/kotlin-compiler-16121148332097061091.salive
+.kotlin/sessions/
 github_secrets.txt
 release-keystore.jks
