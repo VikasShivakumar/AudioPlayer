@@ -2,7 +2,8 @@ name: Android CD
 
 on:
   push:
-    branches: [ "main" ]
+    tags:
+      - 'v*'
 
 jobs:
   build:
@@ -25,15 +26,23 @@ jobs:
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
-    - name: Calculate Version
+    - name: Calculate Version from Tag
       id: version
       run: |
-        # Use run number as incrementing version
-        VERSION_CODE=${{ github.run_number }}
-        VERSION_NAME="1.0.${{ github.run_number }}"
-        echo "VERSION_CODE=$VERSION_CODE" >> $GITHUB_OUTPUT
-        echo "VERSION_NAME=$VERSION_NAME" >> $GITHUB_OUTPUT
-        echo "Building version $VERSION_NAME (code: $VERSION_CODE)"
+        TAG_NAME="${GITHUB_REF_NAME}"
+        VERSION_NAME="${TAG_NAME#v}"
+        if [[ "$VERSION_NAME" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+) ]]; then
+          MAJOR=$((10#${BASH_REMATCH[1]}))
+          MINOR=$((10#${BASH_REMATCH[2]}))
+          PATCH=$((10#${BASH_REMATCH[3]}))
+          VERSION_CODE=$((MAJOR * 10000 + MINOR * 100 + PATCH))
+        else
+          VERSION_CODE=${{ github.run_number }}
+        fi
+        echo "TAG_NAME=$TAG_NAME" >> "$GITHUB_OUTPUT"
+        echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+        echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+        echo "Building release $TAG_NAME (versionName: $VERSION_NAME, versionCode: $VERSION_CODE)"
 
     - name: Decode Keystore
       run: |
@@ -54,22 +63,21 @@ jobs:
       id: find_apk
       run: |
         APK_PATH=$(find app/build/outputs/apk/release -name "*.apk" | head -1)
-        echo "APK_PATH=$APK_PATH" >> $GITHUB_OUTPUT
+        echo "APK_PATH=$APK_PATH" >> "$GITHUB_OUTPUT"
         echo "Found APK: $APK_PATH"
 
     - name: Create GitHub Release
       uses: softprops/action-gh-release@v2
       with:
-        tag_name: v${{ steps.version.outputs.VERSION_NAME }}
-        name: Release v${{ steps.version.outputs.VERSION_NAME }}
+        tag_name: ${{ steps.version.outputs.TAG_NAME }}
+        name: Release ${{ steps.version.outputs.TAG_NAME }}
+        prerelease: ${{ contains(github.ref_name, '-') }}
         body: |
-          ## Android Audio Player Release v${{ steps.version.outputs.VERSION_NAME }}
-          
+          ## Android Audio Player Release ${{ steps.version.outputs.TAG_NAME }}
+
+          **Version Name:** ${{ steps.version.outputs.VERSION_NAME }}
           **Version Code:** ${{ steps.version.outputs.VERSION_CODE }}
-          
-          ### Changes
-          - Automated release from main branch merge
-          
+
           ### Download
           Download the APK from the assets below.
         files: ${{ steps.find_apk.outputs.APK_PATH }}
@@ -80,6 +88,6 @@ jobs:
     - name: Upload APK as Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: app-release-v${{ steps.version.outputs.VERSION_NAME }}
+        name: app-release-${{ steps.version.outputs.TAG_NAME }}
         path: app/build/outputs/apk/release/*.apk
         retention-days: 90
