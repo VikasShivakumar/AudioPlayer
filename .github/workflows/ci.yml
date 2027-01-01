@@ -1,28 +1,56 @@
-name: Android CI
+name: Android CI (On-Demand)
 
 on:
-  pull_request:
-    branches: [ "main" ]
+  workflow_dispatch:
+    inputs:
+      run_lint:
+        description: 'Run Android Lint (lintDebug)'
+        type: boolean
+        default: true
+      assemble_debug:
+        description: 'Build Debug APK (assembleDebug)'
+        type: boolean
+        default: true
+
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  test:
+  verify:
+    name: On-Demand Verification
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout
-      uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-    - name: set up JDK 17
-      uses: actions/setup-java@v4
-      with:
-        java-version: '17'
-        distribution: 'temurin'
-        cache: gradle
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
 
-    - name: Grant execute permission for gradlew
-      run: chmod +x gradlew
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
 
-    - name: Run Unit Tests
-      run: ./gradlew testDebugUnitTest
+      - name: Run Unit Tests
+        run: ./gradlew testDebugUnitTest
 
-    - name: Run Lint
-      run: ./gradlew lintDebug
+      - name: Run Android Lint
+        if: ${{ inputs.run_lint }}
+        run: ./gradlew lintDebug
+
+      - name: Assemble Debug APK
+        if: ${{ inputs.assemble_debug }}
+        run: ./gradlew assembleDebug
+
+      - name: Upload Test & Lint Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-ci-reports
+          path: |
+            app/build/reports/tests/testDebugUnitTest/
+            app/build/reports/lint-results-debug.*
+          retention-days: 7

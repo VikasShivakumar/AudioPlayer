@@ -1,5 +1,7 @@
 # Implementation Plan - Android Audio Player
 
+> For the living architecture overview and prioritized milestones (including Android Auto hardening and upcoming **Video Playback** support), see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
 ## 1. Project Setup & Architecture
 - [x] Initialize Git repository
 - [x] Scaffold Android Project Structure
