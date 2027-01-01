@@ -46,6 +46,6 @@ Run a single targeted unit test during iteration:
 
 - **Local-First Verification (Default):** Always run `testDebugUnitTest`, `lintDebug`, and `assembleDebug` locally before opening or merging a PR, and paste the concise results summary into the PR's **Local Verification Results** section.
 - **CI (`.github/workflows/ci.yml`):** Configured for **on-demand execution only (`workflow_dispatch`)** to avoid burning GitHub Actions free-tier minutes on every PR/push. Trigger manually (e.g., on `main` or a branch) only when remote verification is specifically needed.
-- **CD (`.github/workflows/cd.yml`):** Runs automatically on every push/merge to `main`, decodes `KEYSTORE_BASE64`, runs `assembleRelease`, and creates a GitHub Release (`v1.0.<run_number>`).
-  - Never push untested commits directly to `main`.
+- **CD (`.github/workflows/cd.yml`):** Triggered **only on version tags matching `v*`** (e.g., `git tag v1.0.6 && git push origin v1.0.6`). Derives `versionName` from the tag (stripping `v`) and `versionCode` as `MAJOR * 10000 + MINOR * 100 + PATCH` (falling back to `github.run_number` for non-semver tags), builds the signed release APK, and publishes a GitHub Release.
+  - Only push a `v*` tag when intentionally cutting a release after local verification passes on `main`.
   - Never commit `*.jks`, `*.keystore`, `github_secrets.txt`, or `local.properties`.

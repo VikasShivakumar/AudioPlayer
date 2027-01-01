@@ -60,4 +60,4 @@ This repository follows modern AI-agent repository standards:
 ## CI/CD
 
 - **Local-First Verification & On-Demand CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)):** To conserve GitHub Actions free-tier minutes, CI does not run automatically on every PR or push. Run `./gradlew testDebugUnitTest`, `./gradlew lintDebug`, and `./gradlew assembleDebug` locally first and attach the verification results to the pull request description. Trigger **Android CI (On-Demand)** manually via `workflow_dispatch` whenever remote verification is needed.
-- **CD ([`.github/workflows/cd.yml`](.github/workflows/cd.yml)):** Automatically builds a signed release APK and publishes a GitHub Release on every push/merge to `main`. Use feature branches and pull requests for all changes.
+- **CD ([`.github/workflows/cd.yml`](.github/workflows/cd.yml)):** Triggered **only on version tags matching `v*`** (e.g., `git tag v1.0.6 && git push origin v1.0.6`). Builds a signed release APK with `versionName` from the tag and publishes a GitHub Release automatically. Normal pushes and PR merges to `main` do not consume CD minutes.

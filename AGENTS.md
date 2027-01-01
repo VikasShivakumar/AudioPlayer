@@ -40,9 +40,9 @@ Source of truth: [gradle/libs.versions.toml](gradle/libs.versions.toml) and [app
 ```
 
 > [!IMPORTANT]
-> **Free-tier CI policy:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs **on demand only (`workflow_dispatch`)** — not on every PR or push. Run all checks locally before opening/merging a PR and attach the local verification summary to the PR description.
->
-> **Release CD warning:** Pushing or merging to `main` triggers [`.github/workflows/cd.yml`](.github/workflows/cd.yml), which builds a signed release APK and publishes a GitHub Release automatically. Always develop on a feature branch and open a PR against `main`.
+> **Free-tier CI/CD policy:**
+> - [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs **on demand only (`workflow_dispatch`)** — not on every PR or push. Run all checks locally before opening/merging a PR and attach the local verification summary to the PR description.
+> - [`.github/workflows/cd.yml`](.github/workflows/cd.yml) runs **only when a version tag matching `v*`** (e.g., `v1.0.6`, `v1.1.0`) is pushed. Never push version tags unless intentionally cutting a signed GitHub Release. Always develop on a feature branch and open a PR against `main`.
 
 ## Repository Map
 
