@@ -15,7 +15,7 @@ import com.vikas.androidaudioplayer.data.local.database.entity.PlaylistTrackCros
         PlaylistTrackCrossRef::class
     ],
     version = 1,
-    exportSchema = false
+    exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun audioDao(): AudioDao

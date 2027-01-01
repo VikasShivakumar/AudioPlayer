@@ -1,20 +1,33 @@
+# Build & Gradle
+.gradle/
+/build/
+app/build/
+/release/
+/captures/
+.externalNativeBuild/
+.cxx/
+.kotlin/
+
+# IDE & OS
 *.iml
-.gradle
-/local.properties
-/.idea/
+.idea/
 .DS_Store
-/build
-/release
-/captures
-.externalNativeBuild
-.cxx
 local.properties
-.idea
 misc.xml
 deploymentTargetDropDown.xml
 render.experimental.xml
 dataBinding.xml
-app/build/
-.kotlin/sessions/
+
+# Secrets & Keystores (never commit)
+*.jks
+*.keystore
 github_secrets.txt
 release-keystore.jks
+
+# Logs & Heap Dumps
+*.log
+*.hprof
+
+# Local AI agent scratch/overrides (keep shared AGENTS.md & .agents/skills/ tracked)
+.claude/settings.local.json
+.agents/local/
